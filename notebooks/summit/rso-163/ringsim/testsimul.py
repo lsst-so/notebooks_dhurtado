@@ -89,8 +89,8 @@ def main(argv=None):
                    help='Grid sampling, m per grid pixel, def=0.017664')
     p.add_argument('--pixsize', dest='pixsize', type=float, default=6.9e-6,
                    help='Physical detector pixel size, meters, def=6.9e-6')
-    p.add_argument('--wavelen', dest='wavelen', type=float, default=0.6e-6,
-                   help='Wavelength of reference light, meters, def=0.6e-6')
+    p.add_argument('--wavelen', dest='wavelen', type=float, default=0.5e-6,
+                   help='Wavelength of reference light, meters, def=0.5e-6')
     p.add_argument('--pdist', dest='pdist', type=float, default=1050,
                    help='Defocus expressed as conjugation height, m, def=1050')
     p.add_argument('--drad', dest='drad', type=float, default=1.5,

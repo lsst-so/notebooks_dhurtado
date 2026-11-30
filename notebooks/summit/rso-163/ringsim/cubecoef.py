@@ -137,11 +137,11 @@ def cubecoef(cubefile='test.fits', mmax=20, nsect=8, drad=1.5,
     if display:
         imax = np.max(imgcent[:, nx // 2])
         plt.figure()
-        plt.plot(x[0, :], np.maximum(imgcent[:, nx // 2], 0), 'b-', label='Profile')
-        plt.plot(-x[0, :], imgcent[:, nx // 2], 'r--', label='Mirrored')
+        plt.plot(x[0, :], np.maximum(imgcent[:, nx // 2], 0), color='xkcd:teal', ls='-', label='Profile')
+        plt.plot(-x[0, :], imgcent[:, nx // 2], color='xkcd:vermillion', ls='--', label='Mirrored')
         
-        plt.hlines(imax / 2, -radpix - rwidth, -radpix + rwidth, colors='g', linewidth=2, label='Width')
-        plt.hlines(imax / 2, radpix - rwidth, radpix + rwidth, colors='g', linewidth=2)
+        plt.hlines(imax / 2, -radpix - rwidth, -radpix + rwidth, colors='xkcd:pumpkin orange', linewidth=2, label='Width')
+        plt.hlines(imax / 2, radpix - rwidth, radpix + rwidth, colors='xkcd:pumpkin orange', linewidth=2)
         plt.legend()
         
         plt.title('Initial Ring Alignment Control')

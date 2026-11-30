@@ -17,16 +17,16 @@ Original algorithms: A. Tokovinin. Python translation: D. Hurtado.
 | Module | Function | Description |
 |---|---|---|
 | `simatm.py` | `simatm(...)` | Two-layer complex-amplitude atmosphere screen. Fresnel-propagates phase screens to the ground and writes `atm.npz`. → `images/atmsim.jpg` |
-| `ringsim.py` | `ringsim(...)` | Builds the ring-image data cube from `atm.npz` (aperture, defocus, photon + readout noise), writes it to a FITS file. → `ringsim.gif`, `images/imaverage.jpg` (+ debug jpgs) |
-| `cubecoef.py` | `cubecoef(...)` | Centers each frame and projects it onto the sector / angular masks → `(impar, coef)`. → `cube_centroid.gif`, `images/centroid_drift.jpg` |
-| `statmom.py` | `statmom(...)` | Statistical moments of the coefficients (angular power spectrum, covariance, radius variance) → `(par, data)`. → `images/angular_spectrum.jpg` |
+| `ringsim.py` | `ringsim(...)` | Builds the ring-image data cube from `atm.npz` (aperture, defocus, photon + readout noise), writes it to a FITS file. → `images/ringsim.gif`, `images/imaverage.jpg` (+ debug jpgs) |
+| `cubecoef.py` | `cubecoef(...)` | Centers each frame and projects it onto the sector / angular masks → `(impar, coef)`. → `images/cube_centroid.gif`, `images/centroid_drift.jpg` (+ `ring_alignment.jpg`, `initial_ring.jpg`) |
+| `statmom.py` | `statmom(...)` | Statistical moments of the coefficients (angular power spectrum, covariance, radius variance) → `(par, data)`. (no plot of its own; the angular spectrum is drawn downstream by `profrest`) |
 | `weights.py` | `computeweight(...)` (`aweight` inside) | Forward model: weighting functions linking turbulence to the observables → `weights.json` |
-| `profrest.py` | `profrest.main(...)` | Inverse step: restores the Cn² profile and the derived atmospheric parameters (NNLS fit). → `images/power_spectrum.jpg` |
+| `profrest.py` | `profrest.main(...)` | Inverse step: restores the Cn² profile and the derived atmospheric parameters (NNLS fit). → `images/angular_power_spectrum.jpg` |
 
 **Drivers:**
 
 - `testsimul.py` — Full chain for ONE simulation (`simatm → ringsim → cubecoef → statmom → computeweight → profrest`), prints the report and appends one row to `testsimul_results.csv`.
-- `autorunsimul.py` — Runs `testsimul` many times over a seeing sweep (silent), each with a random seed and wind, accumulating rows in the CSV.
+- `autorunsimul.py` — Runs `testsimul` once per input-seeing value read from `testsimul_results.csv` (filtered to ≤ 4″), silent, each with a fresh random seed and wind, accumulating rows in the CSV. (A fixed `np.arange(0.4, 2.6, …)` seeing sweep is available commented in the file.)
 
 **Notebooks:**
 
@@ -45,12 +45,12 @@ Original algorithms: A. Tokovinin. Python translation: D. Hurtado.
 - `test.fits` — The ring-image cube (`ringsim` output).
 - `testsimul_results.csv` — One row per simulation: inputs + all restored results + the angular power/covariance spectra. Appended to.
 - `images/` — All diagnostic plots (`*.jpg`).
-- `ringsim.gif`, `cube_centroid.gif` — Live-preview animations.
+- `images/ringsim.gif`, `images/cube_centroid.gif` — Live-preview animations.
 
 **Reference material:**
 
 - `andrei/`, `adam/` — Upstream Python (on-sky reduction / field orchestration) from A. Tokovinin and A. Dobbyn. Not used by this pipeline; kept for reference.
-- `testsimul.pro` — The original IDL driver this code is ported from.
+- `idl-core/` — The original IDL source this code is ported from (`simatm.pro`, `ringsim.pro`, `cubecoef.pro`, `statmom.pro`, `aweight3.pro`, `profrest5.pro`, `testsimul.pro`, …), plus a keyword-driven `testsimul.pro` + `autorun.pro` that write the same CSV columns as the Python side. `idl_testsimul_results.csv` holds their output, for IDL-vs-Python comparison in `simanalysis.ipynb`.
 
 ---
 
@@ -118,6 +118,7 @@ diagnostic plots are (re)written to `images/` and the GIFs to the folder.
 | `--interpol` (1) | use sub-pixel (Fourier) shifts |
 | `--ron` (0) | readout noise, electrons |
 | `--gain` (0) | camera gain setting |
+| `--texp` (1e-3) | exposure time, s |
 
 *Atmosphere / observation*
 
@@ -141,9 +142,11 @@ diagnostic plots are (re)written to `images/` and the GIFs to the folder.
 
 ### (C) Many runs / a seeing sweep — `autorunsimul.py`
 
-Runs `testsimul` repeatedly over a built-in seeing sweep (0.4 → 2.5 arcsec in
-0.1 steps), each with a fresh random seed and a random wind, silently
-(verbose/display off), and reports the per-run and mean time:
+Runs `testsimul` once for each input-seeing value read from
+`testsimul_results.csv` (filtered to ≤ 4″), each with a fresh random seed and a
+random wind, silently (verbose/display off), and reports the per-run and mean
+time. (A fixed sweep `np.arange(0.4, 2.6, …)` is available, commented, in the
+file.)
 
 ```bash
 python autorunsimul.py
@@ -175,4 +178,4 @@ the profile as `Z_km_0 .. Z_km_7` / `J_1e13_0 .. J_1e13_7`.
 
 - `testsimul_results.csv` — the tabulated results (one row per simulation)
 - `images/*.jpg` — the per-stage diagnostic plots
-- `ringsim.gif`, `cube_centroid.gif` — simulation / centering previews
+- `images/ringsim.gif`, `images/cube_centroid.gif` — simulation / centering previews

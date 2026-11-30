@@ -168,13 +168,13 @@ def restore_profile(par, data, weight, zmat, display=True, verb=True):
         plt.figure(figsize=(8, 5))
         m_hi, m_mid = 5, 11                               # high|mid and mid|low splits
         
-        plt.axvspan(0, m_hi, color='xkcd:pale blue', alpha=0.7, label=r'High layer (low $\mathtt{m}$)')
-        plt.axvspan(m_mid, mmax+1, color='xkcd:pale yellow', alpha=0.7, label=r'Low layer (high $\mathtt{m}$)')
-        plt.fill_between(mfull, np.maximum(covr, 1e-12), np.maximum(varr, 1e-12), color='xkcd:fire engine red', alpha=0.15, label=r'$\mathtt{var-cov}$ (wind)')
-
-        plt.semilogy(mfull, np.maximum(varr, 1e-12), color='xkcd:black', marker='s', ls='-', label=r'Power ($\mathtt{var}$)')
+        plt.axvspan(0, m_hi, color='xkcd:teal', alpha=0.2, label=r'High layer (low $\mathtt{m}$)')
+        plt.axvspan(m_mid, mmax+1, color='xkcd:pumpkin orange', alpha=0.25, label=r'Low layer (high $\mathtt{m}$)')
+        plt.fill_between(mfull, np.maximum(covr, 1e-12), np.maximum(varr, 1e-12), color='xkcd:steel grey', alpha=0.15, label=r'$\mathtt{var-cov}$ (wind)')
+        
+        plt.semilogy(mfull, np.maximum(varr, 1e-12), color='xkcd:teal', marker='s', ls='-', label=r'Power ($\mathtt{var}$)')
         plt.semilogy(mfull, np.maximum(covr, 1e-12), color='xkcd:vermillion', marker='o',ls='-', label=r'Covariance ($\mathtt{cov}$)')
-        plt.axhline(max(anoise, 1e-12), color='xkcd:cobalt', ls=':', label=r'Noise ($\mathtt{anoise}$)')
+        plt.axhline(max(anoise, 1e-12), color='xkcd:slate grey', ls=':', label=r'Noise ($\mathtt{anoise}$)')
         #plt.errorbar(marg, varz, yerr=anoise, fmt='s', capsize=3, color='xkcd:black', alpha=1, label='Noise bias') # noise/saturation-corrected power
         #plt.semilogy(marg, varmod, ls='--', color='xkcd:neon purple', alpha=0.3, label='Powmod (varmod)')  # model fit
         
@@ -192,17 +192,17 @@ def restore_profile(par, data, weight, zmat, display=True, verb=True):
         plt.close()  # release the figure so repeated runs don't accumulate figures
     
     # Seeing from the scintillation profile (total + free atmosphere)
-    scint_see, free_see, jtot, prof1 = see_profile(prof, cosz, nz0, seeconst)
+    scint_see, free_see, jtot, prof_zenith = see_profile(prof, cosz, nz0, seeconst)
     
     # Seeing from the radius variance (sector motion)
     sector_see = see_radius(data, par, weight, prof, wtsect, cosz, totvar, rnoise, bv, seeconst)
     if verb: print(f'Seeing (sect,scint,free): {sector_see:.3f} {scint_see:.3f} {free_see:.3f}')
     
     # Wind measurement
-    v2, jwind = wind_speed(var1, cov1, weight, prof, bv, nz0, texp, verb)
+    v2, jwind = wind_speed(var1, cov1, weight, prof_zenith, bv, nz0, texp, verb)
     
     # Coherence time and isoplanatic angle
-    tau0, theta0 = find_coherence_time(jwind, v2, scint_see, z0, prof1)
+    tau0, theta0 = find_coherence_time(jwind, v2, scint_see, z0, prof_zenith)
     
     # Output dictionary
     profile = {
@@ -433,16 +433,16 @@ def see_profile(prof, cosz, nz0, seeconst):
         seeconst: Integral giving 1" seeing at 500 nm.
     
     Returns:
-        (scint_see, free_see, jtot, prof1): total seeing, free-atm
+        (scint_see, free_see, jtot, prof_zenith): total seeing, free-atm
         seeing, total turbulence integral, and the zenith-corrected
         profile.
     '''
-    prof1 = prof * cosz  # zenith-corrected integrals
-    jtot = np.sum(prof1)  # turbulence integral
-    jfree = np.sum(prof1[2:nz0])  # start at 0.5km
+    prof_zenith = prof * cosz  # zenith-corrected integrals
+    jtot = np.sum(prof_zenith)  # turbulence integral
+    jfree = np.sum(prof_zenith[2:nz0])  # start at 0.5km
     scint_see = seeing(jtot, seeconst)
     free_see = seeing(jfree, seeconst)
-    return scint_see, free_see, jtot, prof1
+    return scint_see, free_see, jtot, prof_zenith
 
 
 def see_radius(data, par, weight, prof, wtsect, cosz, totvar, rnoise, bv, seeconst):
@@ -504,13 +504,13 @@ def wind_speed(var1, cov1, weight, prof, bv, nz0, texp=1e-3, verb=True):
     umm = weight['umm']
     delta = np.array(delta[umm])
     v2mom = np.sum(ucoef * delta)
-    jwind = np.sum(prof[1:nz0])  # exclude ground layer, the speed is not zen-corrected
+    jwind = np.sum(prof[2:nz0])  # exclude ground layers
     v2 = pow(v2mom / jwind, 0.5)  # use profile uncorrected for zenith
     if verb: print(f'Wind speed [m/s]: {v2:.3f}')
     return v2, jwind
 
 
-def find_coherence_time(jwind, v2, see, z0, prof1):
+def find_coherence_time(jwind, v2, see, z0, prof_zenith):
     '''
     Calculates the coherence time and the isoplanatic angle.
     
@@ -524,7 +524,7 @@ def find_coherence_time(jwind, v2, see, z0, prof1):
         v2: Turbulence-weighted wind speed, m/s.
         see: Total seeing, arcsec (feeds the isoplanatic angle).
         z0: Restoration altitude grid, meters.
-        prof1: Zenith-corrected per-layer turbulence integrals.
+        prof_zenith: Zenith-corrected per-layer turbulence integrals.
     
     Returns:
         (tau0, theta0): coherence time [ms] and isoplanatic angle.
@@ -534,7 +534,7 @@ def find_coherence_time(jwind, v2, see, z0, prof1):
     tau0 = 310 * r0 / v2   # in [ms]
     r0 = 0.101 / see       # isoplanatic angle at 500nm at zenith
     tmp = pow(np.array(z0), 1.6667)
-    heff = pow(np.sum(tmp * prof1) / np.sum(prof1), 0.6)
+    heff = pow(np.sum(tmp * prof_zenith) / np.sum(prof_zenith), 0.6)
     theta0 = 206265 * 0.31 * r0 / heff
     return tau0, theta0
 

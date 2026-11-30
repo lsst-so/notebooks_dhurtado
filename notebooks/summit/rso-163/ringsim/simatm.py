@@ -31,8 +31,8 @@ def main():
                    help='Grid sampling, meters per grid pixel (NOT arcsecs)')
     p.add_argument('r0', type=float,
                    help='Fried parameter from seeing')
-    p.add_argument('--wavelen', dest='wavelen', type=float, default=0.6e-6,
-                   help='Wavelength of reference light, in meters, def=0.6e-6')
+    p.add_argument('--wavelen', dest='wavelen', type=float, default=0.5e-6,
+                   help='Wavelength of reference light, in meters, def=0.5e-6')
     p.add_argument('--ngrid', dest='ngrid', type=int, default=512,
                    help='Half size of the atmosphere grid to simulate, def=512')
     p.add_argument('--zlow', dest='zlow', type=float, default=500,
