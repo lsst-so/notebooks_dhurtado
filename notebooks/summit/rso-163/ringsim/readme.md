@@ -1,4 +1,5 @@
 # RINGSS Simulation
+## !! This code was uploaded to [Technote SOTN-009 repo](https://github.com/lsst-so/sotn-009/tree/main/python), therefore is not expected to be updated here !!
 
 A Python port of A. Tokovinin's IDL RINGSS code (`testsimul.pro` and the
 reduction tools). It simulates a defocused annular star image seen through a
