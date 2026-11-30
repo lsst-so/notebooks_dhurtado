@@ -19,10 +19,11 @@ import matplotlib.pyplot as plt
 import numpy as np
 import os
 from scipy import optimize
+from ringss_paths import datapath
 
 
 def main(par=None, data=None, weight=None,
-         zmatfile=os.path.join('.', 'zmat.json'),
+         zmatfile=datapath('zmat.json'),
          zen=0, bv=0, gain=0, texp=1e-3 ,display=True, verb=True):
     '''
     Entry point for the profile restoration.
@@ -59,7 +60,7 @@ def main(par=None, data=None, weight=None,
         p.add_argument('--parfile', dest='parfile', type=str, default=None,
                        help='JSON with telescope/profrest parameters')
         p.add_argument('--zmatfile', dest='zmatfile', type=str,
-                       default=os.path.join('.', 'zmat.json'),
+                       default=datapath('zmat.json'),
                        help='Saturation (Z-matrix) file, def=./zmat.json')
         p.add_argument('--zen', dest='zen', type=float, default=0,
                        help='Zenith distance of the star, degrees, def=0')

@@ -9,11 +9,12 @@ import testsimul
 import numpy as np
 import time
 import pandas as pd
+from ringss_paths import datapath
 
 
 def main():
     
-    df_seeing = pd.read_csv('testsimul_results.csv')
+    df_seeing = pd.read_csv(datapath('testsimul_results.csv'))
     see_range = df_seeing['input_seeing_arcsec']
     see_range = see_range[see_range <= 4]   # skip runs with seeing > 4"
     #see_range = np.arange(0.4, 2.6, 0.01)

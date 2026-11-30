@@ -15,6 +15,7 @@ import logging  # debugging not supported
 import matplotlib.pyplot as plt
 import numpy as np
 import os
+from ringss_paths import datapath
 
 
 def main():
@@ -114,7 +115,7 @@ def statmom(impar, coef, mmax=20, nsect=8, display=True, verb=True):
             'mmax': mmax,
             'wavelen': [impar['wavelen']],
             'sp':  [1.0],                   # flat single-wavelength response
-            'weightfile': 'weights.json',
+            'weightfile': datapath('weights.json'),
             'nsect': nsect
                     }
             }

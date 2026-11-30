@@ -28,6 +28,7 @@ from datetime import datetime, timezone
 import matplotlib.pyplot as plt
 import numpy as np
 import os
+from ringss_paths import datapath
 
 from simatm import simatm
 from ringsim import ringsim
@@ -385,7 +386,7 @@ def collect_results(par, data, profile, moments, coef, inputs=None):
     return results
 
 
-def results_to_csv(results, filename='testsimul_results.csv'):
+def results_to_csv(results, filename=datapath('testsimul_results.csv')):
     '''Append a results dict as one row to a CSV file.
 
     Writes a header row first if the file does not yet exist.
