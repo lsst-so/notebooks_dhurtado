@@ -407,6 +407,7 @@ def seeing(j, seeconst):
 def seeing_sector(jtot2, cosz, seeconst, totvar):
     '''
     Evaluates sector (DIMM-like) seeing in particular.
+    ToDo: Correct if needed the saturation correction
     
     Args:
         jtot2: Sector-motion turbulence integral, m^(1/3).
@@ -418,7 +419,7 @@ def seeing_sector(jtot2, cosz, seeconst, totvar):
         Sector seeing in arcseconds.
     '''
     sector_see = pow(jtot2 * cosz / seeconst, 0.6)  # seeing at zenith, arcsec
-    sector_see *= 1 / (1 - 0.4 * totvar)  # saturation correction
+    sector_see *= 1 / (1 - 0.4 * totvar)  # saturation correction, camera dependant
     return sector_see
 
 
